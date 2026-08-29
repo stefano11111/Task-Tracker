@@ -1,0 +1,10 @@
+# Dipendenze installate da npm: si rigenerano con "npm install", non vanno su Git.
+node_modules/
+
+# Cartella prodotta dalla build: si rigenera con "npm run build".
+dist/
+
+# File di log e cache vari.
+*.log
+.DS_Store
+.vite/

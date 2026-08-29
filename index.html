@@ -1,0 +1,29 @@
+<!doctype html>
+<!--
+  index.html
+  ---------------------------------------------------------------------------
+  Questo è l'unico file HTML dell'applicazione.
+  Con React lavoriamo con una "Single Page Application" (SPA): esiste una sola
+  pagina HTML, e tutto il resto dell'interfaccia viene costruito da JavaScript
+  dentro il contenitore <div id="root"> qui sotto.
+  ---------------------------------------------------------------------------
+-->
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Rende il sito leggibile e ben scalato sui dispositivi mobili -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task Tracker</title>
+  </head>
+  <body>
+    <!-- React "aggancerà" qui dentro tutta l'interfaccia (vedi src/main.jsx) -->
+    <div id="root"></div>
+
+    <!--
+      Questo <script> carica il nostro codice JavaScript.
+      `type="module"` abilita la sintassi moderna import/export.
+      Vite si occupa di trasformare e ottimizzare tutto automaticamente.
+    -->
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

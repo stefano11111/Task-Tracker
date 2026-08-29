@@ -1,0 +1,65 @@
+# .github/workflows/deploy.yml
+# -----------------------------------------------------------------------------
+# Pubblicazione automatica su GitHub Pages.
+#
+# Ogni volta che carichi codice sul ramo "main", GitHub esegue questi passi:
+# installa le dipendenze, crea la build e la pubblica online. Non devi fare
+# nulla a mano: è un primo assaggio di "CI/CD" (integrazione e rilascio continui).
+#
+# Per attivarlo, nel tuo repository vai su:
+#   Settings > Pages > Build and deployment > Source: "GitHub Actions".
+# -----------------------------------------------------------------------------
+
+name: Deploy su GitHub Pages
+
+# Quando eseguire il workflow: ad ogni push sul ramo main.
+on:
+  push:
+    branches: [main]
+  # Permette anche di avviarlo a mano dalla scheda "Actions".
+  workflow_dispatch:
+
+# Permessi necessari a pubblicare su Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # 1. Scarica il codice del repository.
+      - name: Scarica il codice
+        uses: actions/checkout@v4
+
+      # 2. Prepara Node.js.
+      - name: Prepara Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # 3. Installa le dipendenze in modo pulito e riproducibile.
+      - name: Installa le dipendenze
+        run: npm ci
+
+      # 4. Crea la build ottimizzata (finisce nella cartella dist/).
+      - name: Crea la build
+        run: npm run build
+
+      # 5. Prepara e carica la cartella dist/ per Pages.
+      - name: Configura Pages
+        uses: actions/configure-pages@v5
+
+      - name: Carica l'artefatto
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+      # 6. Pubblica.
+      - name: Pubblica su Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

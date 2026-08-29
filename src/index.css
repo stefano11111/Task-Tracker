@@ -1,0 +1,217 @@
+/* src/index.css
+   ---------------------------------------------------------------------------
+   Stili dell'applicazione.
+
+   Sono organizzati così:
+     1. Variabili di colore e misura (i "design token") — cambia qui per
+        ridipingere tutta l'app da un solo punto.
+     2. Reset di base.
+     3. Layout e componenti, ciascuno con le sue classi.
+
+   Le classi seguono uno schema tipo "blocco__elemento" (es. task-item__text):
+   è una convenzione (BEM) che tiene i nomi chiari e prevedibili.
+   --------------------------------------------------------------------------- */
+
+/* 1. DESIGN TOKEN ---------------------------------------------------------- */
+:root {
+  --bg: #eef1f6; /* sfondo della pagina, grigio-azzurro tenue */
+  --surface: #ffffff; /* sfondo della "scheda" centrale */
+  --ink: #191c22; /* colore del testo principale */
+  --muted: #6b7480; /* testo secondario, meno importante */
+  --line: #e4e8ee; /* linee e bordi sottili */
+  --accent: #4c51bf; /* colore d'azione (pulsanti, focus) */
+  --accent-strong: #3d42a8; /* accento più scuro per lo stato "premuto" */
+  --done: #12946b; /* verde: attività completata */
+
+  --radius: 12px; /* arrotondamento angoli */
+  --gap: 12px; /* spaziatura di base */
+  --shadow: 0 10px 30px rgba(25, 28, 34, 0.08); /* ombra morbida della scheda */
+}
+
+/* 2. RESET DI BASE --------------------------------------------------------- */
+/* `box-sizing: border-box` fa sì che padding e bordi non allarghino gli
+   elementi oltre la larghezza impostata: rende i calcoli molto più semplici. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 48px 16px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+/* 3. LAYOUT E COMPONENTI --------------------------------------------------- */
+
+/* La "scheda" centrale che contiene tutta l'app. */
+.app {
+  width: 100%;
+  max-width: 460px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px;
+}
+
+/* --- Intestazione --- */
+.app__header {
+  margin-bottom: 24px;
+}
+
+.app__title {
+  margin: 0;
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+}
+
+.app__subtitle {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* Barra di avanzamento: l'elemento che dà carattere all'app. */
+.progress {
+  margin-top: 16px;
+  height: 8px;
+  background: var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress__fill {
+  height: 100%;
+  background: var(--done);
+  border-radius: 999px;
+  /* Transizione morbida quando la percentuale cambia. */
+  transition: width 0.3s ease;
+}
+
+/* --- Form di inserimento --- */
+.task-form {
+  display: flex;
+  gap: var(--gap);
+  margin-bottom: 20px;
+}
+
+.task-form__input {
+  flex: 1; /* occupa tutto lo spazio disponibile a sinistra del pulsante */
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.task-form__input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(76, 81, 191, 0.15);
+}
+
+.task-form__button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.task-form__button:hover {
+  background: var(--accent-strong);
+}
+
+/* --- Lista --- */
+.task-list {
+  list-style: none; /* niente puntini dell'elenco */
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task-list__empty {
+  color: var(--muted);
+  text-align: center;
+  padding: 24px 0;
+}
+
+/* --- Singola attività --- */
+.task-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.task-item__label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  flex: 1;
+}
+
+.task-item__checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--done); /* colora la spunta col verde "completato" */
+  cursor: pointer;
+}
+
+.task-item__text {
+  font-size: 1rem;
+}
+
+/* Quando l'attività è completata (classe "is-done" aggiunta da React):
+   il testo diventa barrato e attenuato. */
+.task-item.is-done .task-item__text {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.task-item__delete {
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.task-item__delete:hover {
+  color: #b4232a; /* rosso solo al passaggio del mouse: azione distruttiva */
+  background: #fbeaea;
+}
+
+/* --- Accessibilità --- */
+/* Contorno di focus ben visibile per chi naviga da tastiera. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Rispettiamo la preferenza di sistema "riduci animazioni". */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
