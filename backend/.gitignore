@@ -1,0 +1,13 @@
+# --- Segreti: MAI su GitHub ---
+.env
+
+# --- Ambiente virtuale Python ---
+.venv/
+venv/
+
+# --- Cache e file compilati di Python ---
+__pycache__/
+*.pyc
+
+# --- Varie ---
+.DS_Store

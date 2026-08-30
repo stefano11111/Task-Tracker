@@ -1,0 +1,13 @@
+# Dipendenze del backend.
+# Installale (dentro un ambiente virtuale) con:  pip install -r requirements.txt
+#
+# I vincoli ">=" prendono l'ultima versione compatibile. Quando il progetto è
+# stabile, "congela" le versioni esatte con:  pip freeze > requirements.txt
+
+Flask>=3.0            # il micro-framework web che espone l'API
+Flask-Cors>=4.0       # autorizza il frontend (che sta su un altro dominio)
+SQLAlchemy>=2.0       # ORM: le tabelle diventano classi Python
+alembic>=1.13         # migrazioni: versiona lo schema del database
+psycopg[binary]>=3.1  # driver PostgreSQL (il "binary" evita di compilare su Windows)
+python-dotenv>=1.0    # carica le variabili dal file .env
+gunicorn>=23.0        # server WSGI di produzione (lo usa Render per avviare l'app)
