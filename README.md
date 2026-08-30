@@ -1,91 +1,147 @@
 # Task Tracker
 
-Un piccolo **task / habit tracker** in React: aggiungi attività, spuntale quando
-le completi ed eliminale. È il primo progetto di un portfolio, pensato anche
-come **materiale di studio**: tutto il codice è commentato in italiano.
+**🔗 Demo live: https://stefano11111.github.io/Task-Tracker/**
 
-L'obiettivo è partire semplici e crescere un gradino alla volta, senza mai
-dover riscrivere tutto.
+Un piccolo **task / habit tracker full-stack**: aggiungi attività, spuntale
+quando le completi ed eliminale. I dati vivono in un vero database, quindi
+restano anche dopo aver ricaricato la pagina.
+
+È un progetto di portfolio, pensato anche come **materiale di studio**: tutto il
+codice è commentato in italiano ed è cresciuto **un gradino alla volta** — da una
+semplice interfaccia React fino a un'app completa con backend e database, senza
+mai riscrivere tutto da capo.
+
+> ⚠️ La demo è ospitata su servizi gratuiti che si "addormentano" dopo qualche
+> minuto di inattività: il **primo** caricamento può richiedere 30–60 secondi
+> (vedrai "Caricamento…"), poi torna veloce.
+
+## Architettura
+
+```
+React (GitHub Pages)  →  Flask (Render)  →  PostgreSQL (Neon)
+```
+
+- **Frontend:** React + Vite, ospitato su GitHub Pages.
+- **Backend:** un'API REST in Flask, ospitata su Render (regione EU).
+- **Database:** PostgreSQL su Neon.
+
+Il frontend non contiene dati propri: all'avvio li chiede all'API, e ogni azione
+(aggiungere, spuntare, eliminare) viaggia fino al database.
 
 ## Tecnologie
 
+**Frontend**
 - [React](https://react.dev/) — l'interfaccia a componenti
 - [Vite](https://vitejs.dev/) — server di sviluppo e build
-- Nient'altro in questa prima versione: così il codice è tutto ispezionabile.
+
+**Backend**
+- [Flask](https://flask.palletsprojects.com/) — l'API REST
+- [SQLAlchemy](https://www.sqlalchemy.org/) (ORM) + [Alembic](https://alembic.sqlalchemy.org/) (migrazioni dello schema)
+- [PostgreSQL](https://www.postgresql.org/) su [Neon](https://neon.com/)
 
 ## Come avviarlo in locale
 
-Serve [Node.js](https://nodejs.org/) (versione 18 o superiore).
+Per **usarlo** basta la demo live qui sopra: non serve installare nulla.
+
+Per **lavorarci**, servono [Node.js](https://nodejs.org/) 18+ e Python 3.
+
+### Frontend
 
 ```bash
-# 1. Installa le dipendenze (crea la cartella node_modules)
-npm install
-
-# 2. Avvia il server di sviluppo
-npm run dev
+npm install       # installa le dipendenze
+npm run dev       # avvia il server di sviluppo
 ```
 
-Poi apri l'indirizzo che compare nel terminale (di solito
-`http://localhost:5173`). Le modifiche al codice si vedono subito, senza
-ricaricare la pagina.
+Apri l'indirizzo che compare nel terminale (di solito `http://localhost:5173`).
+Il frontend chiama il backend all'indirizzo indicato in `VITE_API_URL` (vedi
+`.env.example`); se manca, usa il fallback `http://127.0.0.1:5000`, cioè il
+backend in locale.
 
 Altri comandi utili:
 
 ```bash
-npm run build     # crea la versione ottimizzata nella cartella dist/
-npm run preview   # mostra in locale il risultato della build
+npm run build     # build ottimizzata nella cartella dist/
+npm run preview   # anteprima locale della build
 ```
+
+### Backend
+
+L'API vive in `backend/` e richiede una connessione a un database PostgreSQL
+(Neon oppure un Postgres locale), configurata in `backend/.env` (vedi
+`backend/.env.example`). Con una virtualenv attiva, dentro `backend/`:
+
+```bash
+pip install -r requirements.txt
+python -m alembic upgrade head    # crea la tabella "tasks"
+python app.py                     # avvia l'API su http://127.0.0.1:5000
+```
+
+### Tutto insieme (Windows)
+
+Sulla radice del progetto c'è `avvia.bat`: un doppio clic avvia backend e
+frontend insieme (e apre il browser).
 
 ## Struttura del progetto
 
+Monorepo: il frontend nella radice, il backend in una sottocartella.
+
 ```
 task-tracker/
-├── index.html                  # unica pagina HTML; React "vive" qui dentro
-├── vite.config.js              # configurazione di Vite
-├── src/
-│   ├── main.jsx                # punto di ingresso: monta <App /> nella pagina
+├── src/                        # frontend React
 │   ├── App.jsx                 # componente principale: contiene lo STATO
+│   ├── api.js                  # chiamate all'API (lo "strato di rete")
 │   ├── index.css               # stili (con i "design token" in alto)
-│   ├── data/
-│   │   └── initialTasks.js     # i DATI, separati dalla presentazione
 │   └── components/
 │       ├── TaskForm.jsx        # form per aggiungere un'attività
 │       ├── TaskList.jsx        # disegna la lista
 │       └── TaskItem.jsx        # una singola attività (spunta / elimina)
-└── .github/workflows/deploy.yml  # pubblicazione automatica su GitHub Pages
+├── backend/                    # API Flask
+│   ├── app.py                  # app factory + CORS + rotte
+│   ├── models.py               # il modello Task (ORM)
+│   ├── routes_tasks.py         # i 4 endpoint CRUD
+│   └── migrations/             # migrazioni Alembic (schema del DB)
+├── .github/workflows/          # deploy automatico del frontend su Pages
+├── index.html
+└── vite.config.js
 ```
 
 Due idee guidano questa struttura:
 
-1. **Dati separati dalla presentazione.** Le attività stanno in `src/data/`,
-   non dentro i componenti. Domani potranno arrivare da un file, da un'API o da
-   un database senza cambiare l'interfaccia.
+1. **Dati separati dalla presentazione.** I componenti non sanno *come* si parla
+   col server: tutte le chiamate HTTP stanno in `src/api.js`. Domani, se l'API
+   cambia, si tocca un file solo.
 2. **Lo stato in alto, i figli lo mostrano.** `App` conserva la lista e le
-   funzioni per modificarla; i componenti figli ricevono tutto tramite le
-   "props" e non tengono dati propri. È lo schema che rende l'app prevedibile.
+   funzioni per modificarla; i componenti figli ricevono tutto tramite le "props"
+   e non tengono dati propri. È lo schema che rende l'app prevedibile.
 
-## Pubblicare su GitHub Pages
+## API
 
-Il progetto include già un workflow che pubblica il sito automaticamente ad ogni
-`push` sul ramo `main`.
+Il backend espone quattro rotte REST (prefisso `/api`):
 
-1. Carica il progetto in un repository su GitHub.
-2. Nel repository vai su **Settings → Pages**.
-3. Alla voce **Build and deployment → Source**, scegli **GitHub Actions**.
+| Metodo   | Rotta              | Cosa fa                                  |
+|----------|--------------------|------------------------------------------|
+| `GET`    | `/api/tasks`       | elenco delle attività                    |
+| `POST`   | `/api/tasks`       | crea un'attività; body `{"title": "..."}`|
+| `PATCH`  | `/api/tasks/<id>`  | aggiorna `title` e/o `completed`         |
+| `DELETE` | `/api/tasks/<id>`  | elimina un'attività                      |
 
-Da quel momento, ogni volta che aggiorni `main`, il sito viene ricostruito e
-pubblicato. Trovi il link nella scheda **Actions** o nella pagina **Settings →
-Pages**.
+## Deploy
+
+Entrambi i lati si aggiornano **da soli** a ogni `push` sul ramo `main`:
+
+- il **frontend** viene ricostruito e pubblicato su GitHub Pages tramite GitHub
+  Actions (l'indirizzo del backend, `VITE_API_URL`, è iniettato durante la build);
+- il **backend** viene ridistribuito su Render.
 
 ## Prossimi passi (la scala di crescita)
 
-Ogni passo è un mini-progetto autonomo, non una riscrittura:
+Ogni passo è un mini-progetto autonomo, non una riscrittura. Fatti finora:
+frontend → backend Flask → database Postgres → deploy full-stack online. I
+prossimi:
 
-- **Persistenza** — salvare le attività nel browser con `localStorage`, così
-  restano dopo aver ricaricato la pagina.
 - **Filtri e categorie** — mostrare solo "da fare" o "completate"; raggruppare.
 - **Statistiche** — piccoli grafici sull'andamento (le famose "streak").
-- **Backend e login** — salvare i dati su un vero database, con un utente.
+- **Login e utenti** — attività legate a un account.
 
 ## Licenza
 
