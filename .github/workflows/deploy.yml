@@ -49,6 +49,17 @@ jobs:
       # 4. Crea la build ottimizzata (finisce nella cartella dist/).
       - name: Crea la build
         run: npm run build
+        # Le variabili definite qui sono disponibili SOLO durante questo passo,
+        # cioè mentre Vite costruisce il sito. È il punto giusto per l'indirizzo
+        # del backend: Vite legge VITE_API_URL ora e lo "cuoce" dentro la build.
+        env:
+          # Il valore NON è scritto qui, ma in una "Repository variable" su
+          # GitHub (Settings > Secrets and variables > Actions > Variables),
+          # così puoi cambiare l'URL del backend senza toccare il codice.
+          # Se la variabile mancasse, Vite riceverebbe una stringa vuota e il
+          # frontend userebbe il fallback locale (src/api.js): il sito online
+          # non funzionerebbe. Quindi la variabile va creata PRIMA del push.
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
 
       # 5. Prepara e carica la cartella dist/ per Pages.
       - name: Configura Pages
